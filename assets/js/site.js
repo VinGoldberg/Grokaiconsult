@@ -3,8 +3,10 @@
 
   // menu
   const mb = document.querySelector('.menu-btn'), menu = document.getElementById('menu');
-  mb.addEventListener('click', () => { const o = menu.classList.toggle('open'); mb.setAttribute('aria-expanded', o); });
-  menu.addEventListener('click', e => { if (e.target.tagName === 'A') { menu.classList.remove('open'); mb.setAttribute('aria-expanded', false); } });
+  if (mb && menu) {
+    mb.addEventListener('click', () => { const o = menu.classList.toggle('open'); mb.setAttribute('aria-expanded', o); });
+    menu.addEventListener('click', e => { if (e.target.tagName === 'A') { menu.classList.remove('open'); mb.setAttribute('aria-expanded', false); } });
+  }
 
   // reveal
   const rv = document.querySelectorAll('.rv');
@@ -18,6 +20,7 @@
   const tabs = [...document.querySelectorAll('[role=tab]')];
   const select = t => {
     tabs.forEach(x => { const on = x === t; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1; document.getElementById(x.getAttribute('aria-controls')).hidden = !on; });
+    if (t && t.scrollIntoView) t.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
   };
   tabs.forEach((t, i) => {
     t.addEventListener('click', () => select(t));
@@ -30,7 +33,7 @@
   // contactformulier -> contact.php (val terug op e-mail als de server niet antwoordt)
   const form = document.getElementById('form'), note = document.getElementById('form-note');
   const ts = document.getElementById('f-t'); if (ts) ts.value = Math.floor(Date.now() / 1000);
-  form.addEventListener('submit', async e => {
+  if (form && note) form.addEventListener('submit', async e => {
     e.preventDefault();
     if (!form.checkValidity()) { form.reportValidity(); return; }
     const btn = form.querySelector('button[type=submit]');
@@ -49,6 +52,7 @@
 
   // console script (signature)
   const feed = document.getElementById('feed');
+  if (!feed) return;
   const bot = '<span class="av bot"><svg><use href="#grokbot"/></svg></span>';
   const steps = [
     { d: 400,  h: `<div class="msg"><span class="av user">SV</span><div><div class="who">Sarah<small>08:02</small></div><p>Vat de nieuwe offerteaanvragen van vandaag samen en zet antwoorden klaar.</p></div></div>` },
@@ -61,8 +65,8 @@
     { d: 900,  h: `<div class="msg tool"><span>Outlook</span><b>7 e-mails verstuurd · CRM bijgewerkt</b><span class="ok">✓</span></div>` },
   ];
   const add = s => { if (s.fn) return s.fn(); feed.insertAdjacentHTML('beforeend', s.h); const el = feed.lastElementChild; requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('on'))); };
-  if (reduce) { steps.forEach(add); feed.querySelectorAll('.msg').forEach(m => m.classList.add('on')); return; }
-  let i = 0;
+  if (reduce) { feed.innerHTML = ''; steps.forEach(add); feed.querySelectorAll('.msg').forEach(m => m.classList.add('on')); return; }
+  let i = feed.querySelectorAll('.msg').length;
   const run = () => {
     if (i >= steps.length) { setTimeout(() => { feed.innerHTML = ''; i = 0; run(); }, 5000); return; }
     const s = steps[i++]; setTimeout(() => { add(s); run(); }, s.d);
